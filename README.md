@@ -246,5 +246,5 @@ Authorization: Bearer SEU_TOKEN_AQUI
 **Lucas Guimarães Ruggeri**
 Full Stack Developer em transição de carreira, com background em análise de dados comerciais e foco atual em desenvolvimento backend com Node.js.
 
-- LinkedIn: [adicionar link]
-- GitHub: [adicionar link]
+- LinkedIn: https://www.linkedin.com/in/lucas-ruggeri-285229175/
+- GitHub: https://github.com/Ruggeri95
