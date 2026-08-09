@@ -65,18 +65,24 @@ users (1) ──────< (N) projects (1) ──────< (N) tasks
 ```
 task-manager-api/
 ├── src/
-│   ├── server.js              # Ponto de entrada da aplicação
+│   ├── server.js                 # Ponto de entrada da aplicação
 │   ├── config/
-│   │   └── db.js              # Configuração de conexão com PostgreSQL
+│   │   └── db.js                 # Configuração de conexão com PostgreSQL
 │   ├── controllers/
-│   │   └── authController.js  # Lógica de cadastro e login
+│   │   ├── authController.js     # Lógica de cadastro e login
+│   │   ├── projectController.js  # CRUD de projetos + autorização por dono
+│   │   └── taskController.js     # CRUD de tarefas + autorização em cascata
 │   ├── middlewares/
-│   │   └── authMiddleware.js  # Proteção de rotas via JWT
+│   │   └── authMiddleware.js     # Proteção de rotas via JWT
 │   ├── models/
-│   │   └── userModel.js       # Consultas SQL relacionadas a usuários
+│   │   ├── userModel.js          # Consultas SQL relacionadas a usuários
+│   │   ├── projectModel.js       # Consultas SQL relacionadas a projetos
+│   │   └── taskModel.js          # Consultas SQL relacionadas a tarefas
 │   └── routes/
-│       └── authRoutes.js      # Definição das rotas de autenticação
-├── .env                        # Variáveis de ambiente (não versionado)
+│       ├── authRoutes.js         # Rotas de autenticação
+│       ├── projectRoutes.js      # Rotas de projetos + tarefas aninhadas
+│       └── taskRoutes.js         # Rotas de tarefas (buscar/editar/deletar)
+├── .env                          # Variáveis de ambiente (não versionado)
 ├── .gitignore
 ├── package.json
 └── README.md
@@ -222,9 +228,138 @@ Authorization: Bearer SEU_TOKEN_AQUI
 **Possíveis erros:**
 - `401` — Token não fornecido, formato inválido, ou token inválido/expirado
 
+Todas as rotas abaixo (projetos e tarefas) exigem esse cabeçalho.
+
 ---
 
-> As rotas de **projetos** e **tarefas** (CRUD completo) estão em desenvolvimento e serão documentadas nesta seção conforme forem implementadas.
+### Projetos
+
+Um projeto pertence a um usuário. Só o dono do projeto pode visualizá-lo, editá-lo ou deletá-lo.
+
+#### `POST /projects`
+
+Cria um novo projeto vinculado ao usuário autenticado.
+
+**Body:**
+```json
+{
+  "name": "Meu projeto",
+  "description": "Descrição opcional"
+}
+```
+
+**Resposta (201 Created):** objeto `project` com `id`, `name`, `description`, `user_id` e `created_at`.
+
+---
+
+#### `GET /projects`
+
+Lista todos os projetos do usuário autenticado.
+
+**Resposta (200 OK):** array `projects`.
+
+---
+
+#### `GET /projects/:id`
+
+Retorna os detalhes de um projeto específico.
+
+**Possíveis erros:**
+- `404` — Projeto não encontrado
+- `403` — Projeto pertence a outro usuário
+
+---
+
+#### `PUT /projects/:id`
+
+Atualiza nome e descrição de um projeto.
+
+**Body:**
+```json
+{
+  "name": "Nome atualizado",
+  "description": "Nova descrição"
+}
+```
+
+**Possíveis erros:** `400`, `403`, `404`
+
+---
+
+#### `DELETE /projects/:id`
+
+Remove um projeto (e, em cascata, todas as suas tarefas).
+
+**Resposta:** `204 No Content`
+
+**Possíveis erros:** `403`, `404`
+
+---
+
+### Tarefas
+
+Uma tarefa pertence a um projeto, que por sua vez pertence a um usuário. A autorização é verificada "em cascata": a API confirma que o projeto da tarefa pertence ao usuário autenticado antes de permitir qualquer ação.
+
+#### `POST /projects/:projectId/tasks`
+
+Cria uma nova tarefa dentro de um projeto.
+
+**Body:**
+```json
+{
+  "title": "Configurar autenticação",
+  "description": "Implementar JWT e bcrypt"
+}
+```
+
+**Resposta (201 Created):** objeto `task` com `id`, `title`, `description`, `status` (padrão: `pending`), `project_id` e `created_at`.
+
+**Possíveis erros:** `400`, `403`, `404` (projeto não encontrado/não pertence ao usuário)
+
+---
+
+#### `GET /projects/:projectId/tasks`
+
+Lista todas as tarefas de um projeto.
+
+**Resposta (200 OK):** array `tasks`.
+
+---
+
+#### `GET /tasks/:id`
+
+Retorna os detalhes de uma tarefa específica.
+
+**Possíveis erros:** `403`, `404`
+
+---
+
+#### `PUT /tasks/:id`
+
+Atualiza título, descrição e/ou status de uma tarefa.
+
+**Body:**
+```json
+{
+  "title": "Configurar autenticação JWT",
+  "description": "Implementado com sucesso",
+  "status": "done"
+}
+```
+
+> Valores esperados para `status`: `pending`, `in_progress`, `done`.
+
+**Possíveis erros:** `400`, `403`, `404`
+
+---
+
+#### `DELETE /tasks/:id`
+
+Remove uma tarefa.
+
+**Resposta:** `204 No Content`
+
+**Possíveis erros:** `403`, `404`
 
 ## Roadmap do projeto
 
@@ -232,8 +367,8 @@ Authorization: Bearer SEU_TOKEN_AQUI
 - [x] Conexão com PostgreSQL (Neon)
 - [x] Cadastro e login de usuários (JWT + bcrypt)
 - [x] Middleware de autenticação
-- [ ] CRUD de projetos
-- [ ] CRUD de tarefas
+- [x] CRUD de projetos (com autorização por dono)
+- [x] CRUD de tarefas (com autorização em cascata via projeto)
 - [ ] Autorização por role (admin vs usuário comum)
 - [ ] Validação de dados (Zod/Joi)
 - [ ] Paginação e filtros
