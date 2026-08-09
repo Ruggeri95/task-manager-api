@@ -7,10 +7,6 @@ async function register(req, res) {
   try {
     const { name, email, password } = req.body;
 
-    if (!name || !email || !password) {
-      return res.status(400).json({ error: 'Nome, email e senha são obrigatórios' });
-    }
-
     const existingUser = await findUserByEmail(email);
     if (existingUser) {
       return res.status(409).json({ error: 'Email já cadastrado' });
@@ -30,10 +26,6 @@ async function register(req, res) {
 async function login(req, res) {
     try {
         const { email, password } = req.body
-
-        if (!email || !password) {
-            return res.status(400).json({ error: 'Email e senha são obrigatórios' })
-        }
 
         const user = await findUserByEmail(email)
         if (!user) {

@@ -11,10 +11,6 @@ async function create(req, res) {
   try {
     const { name, description } = req.body;
 
-    if (!name) {
-      return res.status(400).json({ error: 'O nome do projeto é obrigatório' });
-    }
-
     const project = await createProject(name, description, req.userId);
     res.status(201).json({ project });
   } catch (error) {
@@ -67,10 +63,6 @@ async function update(req, res) {
 
     if (project.user_id !== req.userId && req.userRole !== 'admin') {
       return res.status(403).json({ error: 'Você não tem permissão para acessar este projeto' });
-    }
-
-    if (!name) {
-      return res.status(400).json({ error: 'O nome do projeto é obrigatório' });
     }
 
     const updated = await updateProject(req.params.id, name, description);

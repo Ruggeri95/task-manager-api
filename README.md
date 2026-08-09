@@ -369,8 +369,8 @@ Remove uma tarefa.
 - [x] Middleware de autenticação
 - [x] CRUD de projetos (com autorização por dono)
 - [x] CRUD de tarefas (com autorização em cascata via projeto)
-- [ ] Autorização por role (admin vs usuário comum)
-- [ ] Validação de dados (Zod/Joi)
+- [x] Autorização por role (admin vs usuário comum)
+- [x] Validação de dados (Zod/Joi)
 - [ ] Paginação e filtros
 - [ ] Testes automatizados (Jest + Supertest)
 - [ ] Documentação Swagger/OpenAPI

@@ -33,10 +33,6 @@ async function create(req, res) {
         const project = await getOwnedProjectOrFail(projectId, req.userId, req.userRole, res)
         if (!project) return; // The response has already been sent within the helper function.
 
-        if (!title) {
-            return res.status(400).json({ error: 'O título da tarefa é obrigatório' })
-        }
-
         const task = await createTask(title, description, projectId)
         res.status(201).json({ task })
     } catch (error) {
@@ -92,10 +88,6 @@ async function update(req, res) {
 
         const project = await getOwnedProjectOrFail(task.project_id, req.userId, req.userRole, res)
         if (!project) return
-
-        if (!title) {
-            return res.status(400).json({ error: 'O título da tarefa é obrigatório' })
-        }
 
         const updated = await updateTask(req.params.id, title, description, status || task.status)
         res.json({ task: updated })
