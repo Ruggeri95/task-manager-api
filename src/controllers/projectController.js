@@ -43,7 +43,7 @@ async function getById(req, res) {
       return res.status(404).json({ error: 'Projeto não encontrado' });
     }
 
-    if (project.user_id !== req.userId) {
+    if (project.user_id !== req.userId && req.userRole !== 'admin') {
       return res.status(403).json({ error: 'Você não tem permissão para acessar este projeto' });
     }
 
@@ -65,8 +65,8 @@ async function update(req, res) {
       return res.status(404).json({ error: 'Projeto não encontrado' });
     }
 
-    if (project.user_id !== req.userId) {
-      return res.status(403).json({ error: 'Você não tem permissão para editar este projeto' });
+    if (project.user_id !== req.userId && req.userRole !== 'admin') {
+      return res.status(403).json({ error: 'Você não tem permissão para acessar este projeto' });
     }
 
     if (!name) {
@@ -90,8 +90,8 @@ async function remove(req, res) {
       return res.status(404).json({ error: 'Projeto não encontrado' });
     }
 
-    if (project.user_id !== req.userId) {
-      return res.status(403).json({ error: 'Você não tem permissão para deletar este projeto' });
+    if (project.user_id !== req.userId && req.userRole !== 'admin') {
+      return res.status(403).json({ error: 'Você não tem permissão para acessar este projeto' });
     }
 
     await deleteProject(req.params.id);
