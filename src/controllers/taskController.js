@@ -1,6 +1,7 @@
 const {
     createTask,
     findTasksByProjectId,
+    countTasksByProjectId,
     findTaskById,
     updateTask,
     deleteTask
@@ -45,12 +46,26 @@ async function create(req, res) {
 async function list(req, res) {
     try {
         const { projectId } = req.params
+        const { status, page = 1, limit = 10 } = req.query
 
         const project = await getOwnedProjectOrFail(projectId, req.userId, req.userRole, res)
         if (!project) return
 
-        const tasks = await findTasksByProjectId(projectId)
-        res.json({ tasks })
+        const pageNumber = Number(page)
+        const limitNumber = Number(limit)
+
+        const tasks = await findTasksByProjectId(projectId, { status, page: pageNumber, limit: limitNumber })
+        const total = await countTasksByProjectId(projectId, { status })
+
+        res.json({
+            tasks,
+            pagination: {
+                page: pageNumber,
+                limit: limitNumber,
+                total,
+                totalPages: Math.ceil(total / limitNumber),
+            },
+        })
     } catch (error) {
         console.error(error)
         res.status(500).json({ error: 'Erro ao listar tarefas' })

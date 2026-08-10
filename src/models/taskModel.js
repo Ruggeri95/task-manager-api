@@ -10,12 +10,41 @@ async function createTask(title, description, projectId){
 }
 
 // Lists all tasks in a project
-async function findTasksByProjectId(projectId){
-    const result = await pool.query(
-        'SELECT * FROM tasks WHERE project_id = $1 ORDER BY created_at DESC',
-        [projectId]
-    )
-    return result.rows
+async function findTasksByProjectId(projectId, { status, page = 1, limit = 10 }) {
+  const offset = (page - 1) * limit;
+
+  let query = 'SELECT * FROM tasks WHERE project_id = $1';
+  const params = [projectId];
+
+  if (status) {
+    params.push(status);
+    query += ` AND status = $${params.length}`;
+  }
+
+  query += ' ORDER BY created_at DESC';
+
+  params.push(limit);
+  query += ` LIMIT $${params.length}`;
+
+  params.push(offset);
+  query += ` OFFSET $${params.length}`;
+
+  const result = await pool.query(query, params);
+  return result.rows;
+}
+
+// Counts the total number of tasks in a project (considering the filter) to calculate the total number of pages
+async function countTasksByProjectId(projectId, { status }) {
+  let query = 'SELECT COUNT(*) FROM tasks WHERE project_id = $1';
+  const params = [projectId];
+
+  if (status) {
+    params.push(status);
+    query += ` AND status = $${params.length}`;
+  }
+
+  const result = await pool.query(query, params);
+  return parseInt(result.rows[0].count, 10);
 }
 
 // Search for a specific task by ID
@@ -41,6 +70,7 @@ async function deleteTask(id) {
 module.exports = {
     createTask,
     findTasksByProjectId,
+    countTasksByProjectId,
     findTaskById,
     updateTask,
     deleteTask,

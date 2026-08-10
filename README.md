@@ -371,7 +371,7 @@ Remove uma tarefa.
 - [x] CRUD de tarefas (com autorização em cascata via projeto)
 - [x] Autorização por role (admin vs usuário comum)
 - [x] Validação de dados (Zod/Joi)
-- [ ] Paginação e filtros
+- [x] Paginação e filtros
 - [ ] Testes automatizados (Jest + Supertest)
 - [ ] Documentação Swagger/OpenAPI
 - [ ] Deploy (Render/Railway)
