@@ -18,7 +18,7 @@ app.use('/projects', projectRoutes);
 app.use('/tasks', taskRoutes)
 app.use('/admin', adminRoutes)
 
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Servidor rodando na porta ${PORT}`);
 });
