@@ -6,6 +6,16 @@ API REST para gerenciamento de tarefas, com autenticação de usuários, projeto
 
 O Task Manager API permite que usuários se cadastrem, façam login de forma segura (JWT + senhas criptografadas) e gerenciem projetos e tarefas vinculados à sua conta. O projeto foi construído do zero como parte de um processo de transição de carreira para desenvolvimento backend, com foco em aprender Node.js na prática.
 
+## Live Demo
+
+A API está em produção no Render: **https://task-manager-api-uq9q.onrender.com**
+
+> Como está hospedada no plano gratuito do Render, o serviço "hiberna" após um período de inatividade — a primeira requisição após um tempo parado pode levar de 30 a 50 segundos para responder enquanto o serviço "acorda". Requisições seguintes são rápidas normalmente.
+
+Teste rápido pelo navegador: [https://task-manager-api-uq9q.onrender.com/](https://task-manager-api-uq9q.onrender.com/) — deve retornar `{"message": "API rodando"}`.
+
+Para testar as demais rotas (autenticação, projetos, tarefas), use uma ferramenta como Postman ou Insomnia, substituindo `http://localhost:3000` pela URL acima nos exemplos da seção [Documentação da API](#documentação-da-api).
+
 ## Tecnologias utilizadas
 
 - **Node.js** — ambiente de execução JavaScript no servidor
@@ -374,7 +384,7 @@ Remove uma tarefa.
 - [x] Paginação e filtros
 - [ ] Testes automatizados (Jest + Supertest)
 - [ ] Documentação Swagger/OpenAPI
-- [ ] Deploy (Render/Railway)
+- [x] Deploy (Render)
 
 ## Autor
 
