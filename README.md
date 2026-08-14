@@ -1,10 +1,6 @@
 # Task Manager API
 
-API REST para gerenciamento de tarefas, com autenticação de usuários, projetos e controle de acesso por perfil (role). Desenvolvida como projeto de estudo prático em Node.js, aplicando autenticação segura, boas práticas de organização de código e integração com banco de dados relacional na nuvem.
-
-## Sobre o projeto
-
-O Task Manager API permite que usuários se cadastrem, façam login de forma segura (JWT + senhas criptografadas) e gerenciem projetos e tarefas vinculados à sua conta. O projeto foi construído do zero como parte de um processo de transição de carreira para desenvolvimento backend, com foco em aprender Node.js na prática.
+API REST para gerenciamento de tarefas, com autenticação de usuários, projetos e controle de acesso por perfil (role). Desenvolvida como projeto de estudo prático em Node.js, aplicando autenticação segura, testes automatizados, documentação interativa e boas práticas de organização de código, com integração a um banco de dados relacional na nuvem.
 
 ## Live Demo
 
@@ -14,18 +10,45 @@ A API está em produção no Render: **https://task-manager-api-uq9q.onrender.co
 
 Teste rápido pelo navegador: [https://task-manager-api-uq9q.onrender.com/](https://task-manager-api-uq9q.onrender.com/) — deve retornar `{"message": "API rodando"}`.
 
-Para testar as demais rotas (autenticação, projetos, tarefas), use uma ferramenta como Postman ou Insomnia, substituindo `http://localhost:3000` pela URL acima nos exemplos da seção [Documentação da API](#documentação-da-api).
+### Documentação interativa (Swagger)
+
+Todas as rotas podem ser exploradas e testadas diretamente pelo navegador, sem precisar de Postman:
+
+**https://task-manager-api-uq9q.onrender.com/api-docs**
+
+Para testar rotas protegidas: faça login pela rota `/auth/login`, copie o `token` retornado, clique em **"Authorize"** no topo da página e cole o token (sem a palavra "Bearer" na frente — o Swagger adiciona isso automaticamente).
+
+## Sobre o projeto
+
+O Task Manager API permite que usuários se cadastrem, façam login de forma segura (JWT + senhas criptografadas) e gerenciem projetos e tarefas vinculados à sua conta. O projeto foi construído do zero como parte de um processo de transição de carreira para desenvolvimento backend, com foco em aprender Node.js na prática — cobrindo desde a modelagem do banco de dados até deploy, testes automatizados e documentação profissional.
+
+## Funcionalidades
+
+- **Autenticação segura**: cadastro e login com JWT e hashing de senhas via bcrypt
+- **Autorização em múltiplas camadas**:
+  - Por posse de recurso — cada usuário só acessa seus próprios projetos e tarefas
+  - Por role — rotas e ações administrativas exclusivas para usuários `admin`
+- **CRUD completo** de projetos e tarefas, com relacionamento hierárquico (usuário → projeto → tarefa)
+- **Validação de dados** com Zod, incluindo mensagens de erro detalhadas por campo
+- **Paginação e filtros** na listagem de tarefas (por status, página e limite de resultados)
+- **Testes automatizados** (Jest + Supertest), cobrindo autenticação, autorização e os fluxos de CRUD
+- **Documentação interativa** com Swagger/OpenAPI
+- **Deploy em produção** com integração contínua a partir do GitHub
 
 ## Tecnologias utilizadas
 
 - **Node.js** — ambiente de execução JavaScript no servidor
 - **Express** — framework para criação de rotas e middlewares
-- **PostgreSQL** (via [Neon](https://neon.tech)) — banco de dados relacional na nuvem
+- **PostgreSQL** (via [Neon](https://neon.tech)) — banco de dados relacional na nuvem, com branch isolado para testes
 - **pg** — driver de conexão do Node.js com PostgreSQL
 - **bcrypt** — hashing seguro de senhas
 - **jsonwebtoken (JWT)** — autenticação baseada em token
+- **Zod** — validação de dados de entrada
+- **Jest + Supertest** — testes automatizados de integração
+- **Swagger (swagger-jsdoc + swagger-ui-express)** — documentação interativa da API
 - **dotenv** — gerenciamento de variáveis de ambiente
 - **nodemon** — reinício automático do servidor em desenvolvimento
+- **Render** — hospedagem e deploy contínuo
 
 ## Arquitetura do banco de dados
 
@@ -37,7 +60,7 @@ users (1) ──────< (N) projects (1) ──────< (N) tasks
 
 - Um **usuário** pode ter vários **projetos**
 - Um **projeto** pode ter várias **tarefas**
-- Cada tarefa/projeto é vinculado ao seu dono via chave estrangeira (`user_id` / `project_id`)
+- Cada tarefa/projeto é vinculado ao seu dono via chave estrangeira (`user_id` / `project_id`), com `ON DELETE CASCADE`
 
 ### Schema resumido
 
@@ -75,24 +98,43 @@ users (1) ──────< (N) projects (1) ──────< (N) tasks
 ```
 task-manager-api/
 ├── src/
-│   ├── server.js                 # Ponto de entrada da aplicação
+│   ├── app.js                    # Configuração do Express (rotas e middlewares)
+│   ├── server.js                 # Ponto de entrada — inicia o servidor
 │   ├── config/
-│   │   └── db.js                 # Configuração de conexão com PostgreSQL
+│   │   ├── db.js                 # Configuração de conexão com PostgreSQL
+│   │   └── swagger.js            # Configuração da documentação OpenAPI
 │   ├── controllers/
 │   │   ├── authController.js     # Lógica de cadastro e login
 │   │   ├── projectController.js  # CRUD de projetos + autorização por dono
-│   │   └── taskController.js     # CRUD de tarefas + autorização em cascata
+│   │   ├── taskController.js     # CRUD de tarefas + autorização em cascata
+│   │   └── adminController.js    # Rotas administrativas (listar usuários)
 │   ├── middlewares/
-│   │   └── authMiddleware.js     # Proteção de rotas via JWT
+│   │   ├── authMiddleware.js     # Proteção de rotas via JWT
+│   │   ├── requireAdmin.js       # Restringe rotas a usuários admin
+│   │   └── validate.js           # Middleware genérico de validação (Zod)
 │   ├── models/
 │   │   ├── userModel.js          # Consultas SQL relacionadas a usuários
 │   │   ├── projectModel.js       # Consultas SQL relacionadas a projetos
-│   │   └── taskModel.js          # Consultas SQL relacionadas a tarefas
-│   └── routes/
-│       ├── authRoutes.js         # Rotas de autenticação
-│       ├── projectRoutes.js      # Rotas de projetos + tarefas aninhadas
-│       └── taskRoutes.js         # Rotas de tarefas (buscar/editar/deletar)
+│   │   ├── taskModel.js          # Consultas SQL relacionadas a tarefas
+│   │   └── adminModel.js         # Consultas administrativas
+│   ├── routes/
+│   │   ├── authRoutes.js         # Rotas de autenticação
+│   │   ├── projectRoutes.js      # Rotas de projetos + tarefas aninhadas
+│   │   ├── taskRoutes.js         # Rotas de tarefas (buscar/editar/deletar)
+│   │   └── adminRoutes.js        # Rotas administrativas
+│   ├── schemas/
+│   │   ├── authSchemas.js        # Schemas Zod (register/login)
+│   │   ├── projectSchemas.js     # Schema Zod de projetos
+│   │   └── taskSchemas.js        # Schemas Zod de tarefas
+│   └── tests/
+│       ├── health.test.js        # Teste de sanidade da configuração
+│       ├── auth.test.js          # Testes de cadastro e login
+│       ├── projects.test.js      # Testes do CRUD de projetos
+│       └── tasks.test.js         # Testes do CRUD de tarefas
+├── jest.config.js                # Configuração do Jest
+├── jest.setup.js                 # Carrega variáveis do .env.test antes dos testes
 ├── .env                          # Variáveis de ambiente (não versionado)
+├── .env.test                     # Variáveis do ambiente de testes (não versionado)
 ├── .gitignore
 ├── package.json
 └── README.md
@@ -109,7 +151,7 @@ task-manager-api/
 
 1. Clone o repositório:
    ```bash
-   git clone https://github.com/SEU_USUARIO/task-manager-api.git
+   git clone https://github.com/Ruggeri95/task-manager-api.git
    cd task-manager-api
    ```
 
@@ -158,9 +200,31 @@ task-manager-api/
    npm run dev
    ```
 
-6. O servidor estará rodando em `http://localhost:3000`.
+6. O servidor estará rodando em `http://localhost:3000`, e a documentação interativa em `http://localhost:3000/api-docs`.
+
+## Rodando os testes automatizados
+
+Os testes rodam contra um banco de dados isolado, separado do banco de desenvolvimento/produção (recomenda-se usar um branch separado do Neon).
+
+1. Crie um arquivo `.env.test` na raiz do projeto:
+   ```
+   DATABASE_URL=postgresql://usuario:senha@host.neon.tech/banco_de_testes?sslmode=require
+   JWT_SECRET=mesma_chave_secreta_do_seu_env_principal
+   ```
+
+2. Rode a suíte de testes:
+   ```bash
+   npm test
+   ```
+
+A suíte cobre 22 testes, incluindo:
+- Cadastro e login (sucesso, email duplicado, dados inválidos, credenciais incorretas)
+- CRUD completo de projetos, com checagem de autenticação e validação
+- CRUD completo de tarefas, incluindo autorização em cascata (projeto → tarefa), filtros e paginação
 
 ## Documentação da API
+
+> A forma mais prática de explorar e testar todas as rotas é pela **[documentação interativa Swagger](https://task-manager-api-uq9q.onrender.com/api-docs)**. As seções abaixo resumem os principais endpoints.
 
 ### Autenticação
 
@@ -190,9 +254,7 @@ Cadastra um novo usuário.
 }
 ```
 
-**Possíveis erros:**
-- `400` — Nome, email ou senha não fornecidos
-- `409` — Email já cadastrado
+**Possíveis erros:** `400` (dados inválidos) · `409` (email já cadastrado)
 
 ---
 
@@ -221,9 +283,7 @@ Autentica um usuário e retorna um token JWT.
 }
 ```
 
-**Possíveis erros:**
-- `400` — Email ou senha não fornecidos
-- `401` — Credenciais inválidas
+**Possíveis erros:** `400` (dados inválidos) · `401` (credenciais inválidas)
 
 ---
 
@@ -235,141 +295,89 @@ Rotas protegidas exigem o token JWT no cabeçalho `Authorization`, no formato:
 Authorization: Bearer SEU_TOKEN_AQUI
 ```
 
-**Possíveis erros:**
-- `401` — Token não fornecido, formato inválido, ou token inválido/expirado
-
-Todas as rotas abaixo (projetos e tarefas) exigem esse cabeçalho.
+**Possíveis erros:** `401` (token não fornecido, formato inválido, ou expirado)
 
 ---
 
 ### Projetos
 
-Um projeto pertence a um usuário. Só o dono do projeto pode visualizá-lo, editá-lo ou deletá-lo.
+Um projeto pertence a um usuário. Apenas o dono do projeto (ou um usuário `admin`) pode visualizá-lo, editá-lo ou deletá-lo.
 
-#### `POST /projects`
+| Método | Rota | Descrição |
+|---|---|---|
+| POST | `/projects` | Cria um novo projeto |
+| GET | `/projects` | Lista os projetos do usuário autenticado |
+| GET | `/projects/:id` | Busca um projeto específico |
+| PUT | `/projects/:id` | Atualiza um projeto |
+| DELETE | `/projects/:id` | Remove um projeto (e suas tarefas, em cascata) |
 
-Cria um novo projeto vinculado ao usuário autenticado.
-
-**Body:**
+**Exemplo — criar projeto:**
 ```json
+POST /projects
 {
   "name": "Meu projeto",
   "description": "Descrição opcional"
 }
 ```
 
-**Resposta (201 Created):** objeto `project` com `id`, `name`, `description`, `user_id` e `created_at`.
-
----
-
-#### `GET /projects`
-
-Lista todos os projetos do usuário autenticado.
-
-**Resposta (200 OK):** array `projects`.
-
----
-
-#### `GET /projects/:id`
-
-Retorna os detalhes de um projeto específico.
-
-**Possíveis erros:**
-- `404` — Projeto não encontrado
-- `403` — Projeto pertence a outro usuário
-
----
-
-#### `PUT /projects/:id`
-
-Atualiza nome e descrição de um projeto.
-
-**Body:**
-```json
-{
-  "name": "Nome atualizado",
-  "description": "Nova descrição"
-}
-```
-
-**Possíveis erros:** `400`, `403`, `404`
-
----
-
-#### `DELETE /projects/:id`
-
-Remove um projeto (e, em cascata, todas as suas tarefas).
-
-**Resposta:** `204 No Content`
-
-**Possíveis erros:** `403`, `404`
+**Possíveis erros:** `400` (dados inválidos) · `403` (projeto de outro usuário) · `404` (não encontrado)
 
 ---
 
 ### Tarefas
 
-Uma tarefa pertence a um projeto, que por sua vez pertence a um usuário. A autorização é verificada "em cascata": a API confirma que o projeto da tarefa pertence ao usuário autenticado antes de permitir qualquer ação.
+Uma tarefa pertence a um projeto, que por sua vez pertence a um usuário. A autorização é verificada em cascata: a API confirma que o projeto da tarefa pertence ao usuário autenticado (ou que o usuário é `admin`) antes de permitir qualquer ação.
 
-#### `POST /projects/:projectId/tasks`
+| Método | Rota | Descrição |
+|---|---|---|
+| POST | `/projects/:projectId/tasks` | Cria uma tarefa dentro de um projeto |
+| GET | `/projects/:projectId/tasks` | Lista as tarefas do projeto, com filtro e paginação |
+| GET | `/tasks/:id` | Busca uma tarefa específica |
+| PUT | `/tasks/:id` | Atualiza uma tarefa |
+| DELETE | `/tasks/:id` | Remove uma tarefa |
 
-Cria uma nova tarefa dentro de um projeto.
-
-**Body:**
+**Exemplo — criar tarefa:**
 ```json
+POST /projects/2/tasks
 {
   "title": "Configurar autenticação",
   "description": "Implementar JWT e bcrypt"
 }
 ```
 
-**Resposta (201 Created):** objeto `task` com `id`, `title`, `description`, `status` (padrão: `pending`), `project_id` e `created_at`.
+**Exemplo — listar com filtro e paginação:**
+```
+GET /projects/2/tasks?status=done&page=1&limit=10
+```
 
-**Possíveis erros:** `400`, `403`, `404` (projeto não encontrado/não pertence ao usuário)
-
----
-
-#### `GET /projects/:projectId/tasks`
-
-Lista todas as tarefas de um projeto.
-
-**Resposta (200 OK):** array `tasks`.
-
----
-
-#### `GET /tasks/:id`
-
-Retorna os detalhes de uma tarefa específica.
-
-**Possíveis erros:** `403`, `404`
-
----
-
-#### `PUT /tasks/:id`
-
-Atualiza título, descrição e/ou status de uma tarefa.
-
-**Body:**
+Resposta inclui metadados de paginação:
 ```json
 {
-  "title": "Configurar autenticação JWT",
-  "description": "Implementado com sucesso",
-  "status": "done"
+  "tasks": [...],
+  "pagination": {
+    "page": 1,
+    "limit": 10,
+    "total": 23,
+    "totalPages": 3
+  }
 }
 ```
 
-> Valores esperados para `status`: `pending`, `in_progress`, `done`.
+> Valores aceitos para `status`: `pending`, `in_progress`, `done`.
 
-**Possíveis erros:** `400`, `403`, `404`
+**Possíveis erros:** `400` (dados inválidos) · `403` (projeto/tarefa de outro usuário) · `404` (não encontrado)
 
 ---
 
-#### `DELETE /tasks/:id`
+### Administração
 
-Remove uma tarefa.
+Rotas exclusivas para usuários com `role: "admin"`.
 
-**Resposta:** `204 No Content`
+#### `GET /admin/users`
 
-**Possíveis erros:** `403`, `404`
+Lista todos os usuários cadastrados no sistema (sem expor senhas).
+
+**Possíveis erros:** `403` (usuário autenticado, mas sem privilégios de admin)
 
 ## Roadmap do projeto
 
@@ -380,11 +388,11 @@ Remove uma tarefa.
 - [x] CRUD de projetos (com autorização por dono)
 - [x] CRUD de tarefas (com autorização em cascata via projeto)
 - [x] Autorização por role (admin vs usuário comum)
-- [x] Validação de dados (Zod/Joi)
+- [x] Validação de dados (Zod)
 - [x] Paginação e filtros
-- [x] Testes automatizados (Jest + Supertest)
-- [ ] Documentação Swagger/OpenAPI
 - [x] Deploy (Render)
+- [x] Testes automatizados (Jest + Supertest — 22 testes)
+- [x] Documentação interativa (Swagger/OpenAPI)
 
 ## Autor
 
