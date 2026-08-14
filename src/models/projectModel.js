@@ -10,9 +10,9 @@ async function createProject(name, description, userId){
 }
 
 // Lists all of a user's projects
-async function findProjectsByUserId(id){
-    const result = await pool.query('SELECT * FROM projects WHERE id = $1', [id])
-    return result.rows[0]
+async function findProjectsByUserId(userId){
+    const result = await pool.query('SELECT * FROM projects WHERE user_id = $1', [userId])
+    return result.rows
 }
 
 // Search for a specific project by ID.

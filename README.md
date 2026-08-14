@@ -382,7 +382,7 @@ Remove uma tarefa.
 - [x] Autorização por role (admin vs usuário comum)
 - [x] Validação de dados (Zod/Joi)
 - [x] Paginação e filtros
-- [ ] Testes automatizados (Jest + Supertest)
+- [x] Testes automatizados (Jest + Supertest)
 - [ ] Documentação Swagger/OpenAPI
 - [x] Deploy (Render)
 
